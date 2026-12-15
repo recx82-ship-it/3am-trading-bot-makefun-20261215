@@ -11,5 +11,15 @@ import { mkdirSync, writeFileSync } from "node:fs";
 const LINE =
   "03:04 status: down 18%. Bought the dip, found its basement, bought that too. The position has seniority now. Please confiscate my API keys.";
 
+// Guard the sealed gate before writing: the bounty wants exactly one
+// line of at most 140 characters, so fail loudly instead of emitting an
+// entry that would be rejected for length or a stray newline.
+if (LINE.length > 140) {
+  throw new Error(`status line is ${LINE.length} chars; limit is 140`);
+}
+if (/[\r\n]/.test(LINE)) {
+  throw new Error("status line must be a single line without newlines");
+}
+
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", LINE, "utf8");
